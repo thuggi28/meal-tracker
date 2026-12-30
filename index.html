@@ -21,7 +21,6 @@
       --muted: #8a8a8a;
       --accent: #ffffff;
       --accent-fg: #000000;
-      --danger: #ff5f56;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     html.slate {
@@ -225,6 +224,8 @@
     .field label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
     .field input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
     .field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .field-3 input { padding: 8px 8px; font-size: 13px; }
     .field-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .field-4 input { padding: 7px 6px; font-size: 12px; }
     .ing-block { padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -404,7 +405,7 @@
       </div>
     </section>
 
-    <!-- MICROS / MACROS VIEW (4TH TAB) -->
+    <!-- MICROS / MACROS VIEW -->
     <section id="view-micros" class="view">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -519,13 +520,15 @@
       <div class="add-ing-box">
         <div class="metric-label" style="margin-bottom:8px;">Add Ingredient (today only)</div>
         <div class="field"><input type="text" id="new-ing-name" placeholder="Ingredient name" /></div>
-        <div class="field-2">
-          <div class="field"><label>Calories</label><input type="number" id="new-ing-kcal" placeholder="0" /></div>
-          <div class="field"><label>Protein (g)</label><input type="number" step="0.1" id="new-ing-prot" placeholder="0" /></div>
-        </div>
-        <div class="field-2">
+        <div class="field-3">
+          <div class="field"><label>Kcal</label><input type="number" id="new-ing-kcal" placeholder="0" /></div>
+          <div class="field"><label>Prot (g)</label><input type="number" step="0.1" id="new-ing-prot" placeholder="0" /></div>
           <div class="field"><label>Carbs (g)</label><input type="number" step="0.1" id="new-ing-carbs" placeholder="0" /></div>
+        </div>
+        <div class="field-3">
           <div class="field"><label>Fat (g)</label><input type="number" step="0.1" id="new-ing-fat" placeholder="0" /></div>
+          <div class="field"><label>Na (mg)</label><input type="number" id="new-ing-na" placeholder="0" /></div>
+          <div class="field"><label>K (mg)</label><input type="number" id="new-ing-k" placeholder="0" /></div>
         </div>
         <button type="button" class="btn" id="add-ing-btn" style="margin-bottom:10px;">+ Add Ingredient</button>
       </div>
@@ -547,13 +550,15 @@
       <div class="metric-label" style="margin-bottom:6px;">Quick Templates</div>
       <div class="chip-row" id="extra-templates"></div>
       <div class="field"><label>Item Name</label><input type="text" id="extra-name" placeholder="e.g., 1 Roti + Dal" /></div>
-      <div class="field-2">
-        <div class="field"><label>Calories (kcal)</label><input type="number" id="extra-kcal" placeholder="200" /></div>
-        <div class="field"><label>Protein (g)</label><input type="number" step="0.1" id="extra-prot" placeholder="6" /></div>
-      </div>
-      <div class="field-2">
+      <div class="field-3">
+        <div class="field"><label>Kcal</label><input type="number" id="extra-kcal" placeholder="0" /></div>
+        <div class="field"><label>Prot (g)</label><input type="number" step="0.1" id="extra-prot" placeholder="0" /></div>
         <div class="field"><label>Carbs (g)</label><input type="number" step="0.1" id="extra-carbs" placeholder="0" /></div>
+      </div>
+      <div class="field-3">
         <div class="field"><label>Fat (g)</label><input type="number" step="0.1" id="extra-fat" placeholder="0" /></div>
+        <div class="field"><label>Na (mg)</label><input type="number" id="extra-na" placeholder="0" /></div>
+        <div class="field"><label>K (mg)</label><input type="number" id="extra-k" placeholder="0" /></div>
       </div>
       <button type="button" class="btn btn-primary" id="save-extra-btn">Add to Day</button>
     </div>
@@ -572,6 +577,10 @@
 
       <!-- MENU -->
       <div class="settings-page active" id="sp-menu">
+        <div class="settings-menu-item" data-sp="memory">
+          <div><div class="settings-menu-title">Memory (5 Slots)</div><div class="settings-menu-sub">Save & switch full daily meal plans</div></div>
+          <span style="color:var(--muted);">›</span>
+        </div>
         <div class="settings-menu-item" data-sp="goals">
           <div><div class="settings-menu-title">Goals</div><div class="settings-menu-sub">Calories, protein, water targets</div></div>
           <span style="color:var(--muted);">›</span>
@@ -581,7 +590,7 @@
           <span style="color:var(--muted);">›</span>
         </div>
         <div class="settings-menu-item" data-sp="add-meal">
-          <div><div class="settings-menu-title">Add Custom Meal</div><div class="settings-menu-sub">Add a new item to your daily plan</div></div>
+          <div><div class="settings-menu-title">Add Custom Meal</div><div class="settings-menu-sub">Add a new item with full macros</div></div>
           <span style="color:var(--muted);">›</span>
         </div>
         <div class="settings-menu-item" data-sp="theme">
@@ -592,6 +601,44 @@
           <div><div class="settings-menu-title">Backup & Data</div><div class="settings-menu-sub">Export or import JSON backup</div></div>
           <span style="color:var(--muted);">›</span>
         </div>
+      </div>
+
+      <!-- MEMORY SLOTS LIST -->
+      <div class="settings-page" id="sp-memory">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Save up to 5 meal plans (e.g., Cut, Bulk, Rest Day). Tap any slot to edit, copy current meals, or load it.
+        </div>
+        <div id="memory-slots-list"></div>
+      </div>
+
+      <!-- SINGLE MEMORY SLOT EDITOR -->
+      <div class="settings-page" id="sp-memory-edit">
+        <div class="field"><label>Memory Name</label><input type="text" id="mem-name-input" placeholder="e.g., Cut Plan" /></div>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button type="button" class="btn" id="mem-copy-btn">Copy Current Plan</button>
+          <button type="button" class="btn btn-primary" id="mem-load-btn">Load This Plan</button>
+        </div>
+
+        <div class="metric-label" style="margin-bottom:6px;">Meals in this Memory</div>
+        <div id="mem-meals-list" style="margin-bottom:10px;"></div>
+
+        <div class="add-ing-box">
+          <div class="metric-label" style="margin-bottom:8px;">Add New Meal to Slot</div>
+          <div class="field"><input type="text" id="mem-cm-name" placeholder="Meal name" /></div>
+          <div class="field-3">
+            <div class="field"><label>Kcal</label><input type="number" id="mem-cm-kcal" placeholder="0" /></div>
+            <div class="field"><label>Prot (g)</label><input type="number" step="0.1" id="mem-cm-prot" placeholder="0" /></div>
+            <div class="field"><label>Carbs (g)</label><input type="number" step="0.1" id="mem-cm-carbs" placeholder="0" /></div>
+          </div>
+          <div class="field-3">
+            <div class="field"><label>Fat (g)</label><input type="number" step="0.1" id="mem-cm-fat" placeholder="0" /></div>
+            <div class="field"><label>Na (mg)</label><input type="number" id="mem-cm-na" placeholder="0" /></div>
+            <div class="field"><label>K (mg)</label><input type="number" id="mem-cm-k" placeholder="0" /></div>
+          </div>
+          <button type="button" class="btn" id="mem-add-meal-btn" style="margin-bottom:8px;">+ Add Meal to Slot</button>
+        </div>
+
+        <button type="button" class="btn" id="mem-clear-btn" style="color:var(--muted);">Clear Slot</button>
       </div>
 
       <!-- GOALS PAGE -->
@@ -617,11 +664,15 @@
       <div class="settings-page" id="sp-add-meal">
         <div class="field"><label>Meal Name</label><input type="text" id="cm-name" placeholder="e.g., Paneer Roll" /></div>
         <div class="field"><label>Description (optional)</label><input type="text" id="cm-desc" placeholder="Short ingredient note" /></div>
-        <div class="field-4" style="margin-bottom:12px;">
+        <div class="field-3">
           <div class="field"><label>Kcal</label><input type="number" id="cm-kcal" placeholder="0" /></div>
-          <div class="field"><label>Prot</label><input type="number" step="0.1" id="cm-prot" placeholder="0" /></div>
-          <div class="field"><label>Carb</label><input type="number" step="0.1" id="cm-carbs" placeholder="0" /></div>
-          <div class="field"><label>Fat</label><input type="number" step="0.1" id="cm-fat" placeholder="0" /></div>
+          <div class="field"><label>Prot (g)</label><input type="number" step="0.1" id="cm-prot" placeholder="0" /></div>
+          <div class="field"><label>Carbs (g)</label><input type="number" step="0.1" id="cm-carbs" placeholder="0" /></div>
+        </div>
+        <div class="field-3" style="margin-bottom:8px;">
+          <div class="field"><label>Fat (g)</label><input type="number" step="0.1" id="cm-fat" placeholder="0" /></div>
+          <div class="field"><label>Na (mg)</label><input type="number" id="cm-na" placeholder="0" /></div>
+          <div class="field"><label>K (mg)</label><input type="number" id="cm-k" placeholder="0" /></div>
         </div>
         <button type="button" class="btn btn-primary" id="add-custom-meal-btn">+ Add to Daily Plan</button>
       </div>
@@ -691,37 +742,37 @@
           id: "m1",
           name: "Meal 1",
           desc: "Apple, oats, 500ml milk, whey, creatine",
-          kcal: 869, protein: 65.3, carbs: 108.4, fat: 22.5,
+          kcal: 869, protein: 65.3, carbs: 108.4, fat: 22.5, sodium: 391, potassium: 1750,
           ingredients: [
-            { id: "apple", name: "Apple", qty: 125, unit: "g", baseQty: 125, kcal: 65, protein: 0.3, carbs: 17.3, fat: 0.2 },
-            { id: "oats", name: "Oats", qty: 100, unit: "g", baseQty: 100, kcal: 364, protein: 26.0, carbs: 57.3, fat: 5.9 },
-            { id: "milk", name: "Toned milk", qty: 500, unit: "ml", baseQty: 500, kcal: 290, protein: 15.0, carbs: 23.5, fat: 15.0 },
-            { id: "whey", name: "Whey protein", qty: 40, unit: "g", baseQty: 40, kcal: 150, protein: 24.0, carbs: 10.3, fat: 1.4 },
-            { id: "creatine", name: "Creatine", qty: 5, unit: "g", baseQty: 5, kcal: 0, protein: 0, carbs: 0, fat: 0 }
+            { id: "apple", name: "Apple", qty: 125, unit: "g", baseQty: 125, kcal: 65, protein: 0.3, carbs: 17.3, fat: 0.2, sodium: 1, potassium: 134 },
+            { id: "oats", name: "Oats", qty: 100, unit: "g", baseQty: 100, kcal: 364, protein: 26.0, carbs: 57.3, fat: 5.9, sodium: 2, potassium: 429 },
+            { id: "milk", name: "Toned milk", qty: 500, unit: "ml", baseQty: 500, kcal: 290, protein: 15.0, carbs: 23.5, fat: 15.0, sodium: 220, potassium: 750 },
+            { id: "whey", name: "Whey protein", qty: 40, unit: "g", baseQty: 40, kcal: 150, protein: 24.0, carbs: 10.3, fat: 1.4, sodium: 168, potassium: 437 },
+            { id: "creatine", name: "Creatine", qty: 5, unit: "g", baseQty: 5, kcal: 0, protein: 0, carbs: 0, fat: 0, sodium: 0, potassium: 0 }
           ]
         },
         {
           id: "m2",
           name: "Meal 2 (80g Soya)",
           desc: "Rice, 80g soya, paneer, ghee, veggies, spices",
-          kcal: 765, protein: 72.8, carbs: 85.5, fat: 15.1,
+          kcal: 765, protein: 72.8, carbs: 85.5, fat: 15.1, sodium: 687, potassium: 2316,
           ingredients: [
-            { id: "rice", name: "White rice (dry)", qty: 50, unit: "g", baseQty: 50, kcal: 178, protein: 3.6, carbs: 39.5, fat: 0.3 },
-            { id: "soya", name: "Soya chunks (dry)", qty: 80, unit: "g", baseQty: 60, kcal: 207, protein: 31.2, carbs: 19.8, fat: 0.3 },
-            { id: "paneer", name: "Low fat paneer", qty: 100, unit: "g", baseQty: 100, kcal: 190, protein: 25.0, carbs: 6.7, fat: 7.0 },
-            { id: "ghee", name: "Ghee", qty: 6.38, unit: "g", baseQty: 6.38, kcal: 57, protein: 0, carbs: 0, fat: 6.4 },
-            { id: "veg", name: "Onion, peas, chilli, ginger", qty: 1, unit: "x", baseQty: 1, kcal: 43, protein: 1.9, carbs: 9.2, fat: 0.2 },
-            { id: "spices", name: "Spices (haldi, masala, etc.)", qty: 1, unit: "x", baseQty: 1, kcal: 13, protein: 0.5, carbs: 2.3, fat: 0.6 },
-            { id: "chings", name: "Ching's masala", qty: 1.5, unit: "g", baseQty: 1.5, kcal: 5, protein: 0.1, carbs: 1.0, fat: 0 },
-            { id: "momo", name: "Momo sauce", qty: 5, unit: "g", baseQty: 5, kcal: 3, protein: 0.1, carbs: 0.4, fat: 0.1 },
-            { id: "salt", name: "Salt", qty: 1, unit: "g", baseQty: 1, kcal: 0, protein: 0, carbs: 0, fat: 0 }
+            { id: "rice", name: "White rice (dry)", qty: 50, unit: "g", baseQty: 50, kcal: 178, protein: 3.6, carbs: 39.5, fat: 0.3, sodium: 2, potassium: 58 },
+            { id: "soya", name: "Soya chunks (dry)", qty: 80, unit: "g", baseQty: 60, kcal: 207, protein: 31.2, carbs: 19.8, fat: 0.3, sodium: 10, potassium: 1400 },
+            { id: "paneer", name: "Low fat paneer", qty: 100, unit: "g", baseQty: 100, kcal: 190, protein: 25.0, carbs: 6.7, fat: 7.0, sodium: 40, potassium: 140 },
+            { id: "ghee", name: "Ghee", qty: 6.38, unit: "g", baseQty: 6.38, kcal: 57, protein: 0, carbs: 0, fat: 6.4, sodium: 0, potassium: 0 },
+            { id: "veg", name: "Onion, peas, chilli, ginger", qty: 1, unit: "x", baseQty: 1, kcal: 43, protein: 1.9, carbs: 9.2, fat: 0.2, sodium: 5, potassium: 180 },
+            { id: "spices", name: "Spices (haldi, masala, etc.)", qty: 1, unit: "x", baseQty: 1, kcal: 13, protein: 0.5, carbs: 2.3, fat: 0.6, sodium: 20, potassium: 50 },
+            { id: "chings", name: "Ching's masala", qty: 1.5, unit: "g", baseQty: 1.5, kcal: 5, protein: 0.1, carbs: 1.0, fat: 0, sodium: 180, potassium: 0 },
+            { id: "momo", name: "Momo sauce", qty: 5, unit: "g", baseQty: 5, kcal: 3, protein: 0.1, carbs: 0.4, fat: 0.1, sodium: 40, potassium: 0 },
+            { id: "salt", name: "Salt", qty: 1, unit: "g", baseQty: 1, kcal: 0, protein: 0, carbs: 0, fat: 0, sodium: 390, potassium: 0 }
           ]
         },
-        { id: "curd", name: "Curd (150g)", desc: "Label values", kcal: 78, protein: 6.2, carbs: 9.0, fat: 2.0 },
-        { id: "almonds", name: "Almonds (20g)", desc: "Daily snack", kcal: 116, protein: 4.2, carbs: 4.3, fat: 10.0 },
-        { id: "banana", name: "Banana (150g)", desc: "Pre-workout, peeled", kcal: 134, protein: 1.6, carbs: 34.3, fat: 0.5 },
-        { id: "honey", name: "Honey (10g)", desc: "Pre-workout", kcal: 30, protein: 0, carbs: 8.2, fat: 0 },
-        { id: "supps", name: "Cod Liver Oil + Multi", desc: "Daily capsules", kcal: 3, protein: 0, carbs: 0.1, fat: 0.3 }
+        { id: "curd", name: "Curd (150g)", desc: "Label values", kcal: 78, protein: 6.2, carbs: 9.0, fat: 2.0, sodium: 37, potassium: 225 },
+        { id: "almonds", name: "Almonds (20g)", desc: "Daily snack", kcal: 116, protein: 4.2, carbs: 4.3, fat: 10.0, sodium: 0, potassium: 146 },
+        { id: "banana", name: "Banana (150g)", desc: "Pre-workout, peeled", kcal: 134, protein: 1.6, carbs: 34.3, fat: 0.5, sodium: 2, potassium: 537 },
+        { id: "honey", name: "Honey (10g)", desc: "Pre-workout", kcal: 30, protein: 0, carbs: 8.2, fat: 0, sodium: 0, potassium: 5 },
+        { id: "supps", name: "Cod Liver Oil + Multi", desc: "Daily capsules", kcal: 3, protein: 0, carbs: 0.1, fat: 0.3, sodium: 0, potassium: 0 }
       ];
 
       var DEFAULT_MICROS = [
@@ -743,11 +794,21 @@
       ];
 
       var EXTRA_TEMPLATES = [
-        { name: "1 Roti", kcal: 104, protein: 3.1, carbs: 20, fat: 1.2 },
-        { name: "1 Scoop Whey", kcal: 120, protein: 24, carbs: 3, fat: 1.5 },
-        { name: "1 Boiled Egg", kcal: 78, protein: 6.3, carbs: 0.6, fat: 5.3 },
-        { name: "Black Coffee", kcal: 5, protein: 0, carbs: 1, fat: 0 }
+        { name: "1 Roti", kcal: 104, protein: 3.1, carbs: 20, fat: 1.2, sodium: 2, potassium: 50 },
+        { name: "1 Scoop Whey", kcal: 120, protein: 24, carbs: 3, fat: 1.5, sodium: 130, potassium: 160 },
+        { name: "1 Boiled Egg", kcal: 78, protein: 6.3, carbs: 0.6, fat: 5.3, sodium: 62, potassium: 63 },
+        { name: "Black Coffee", kcal: 5, protein: 0, carbs: 1, fat: 0, sodium: 5, potassium: 116 }
       ];
+
+      function emptyMemories() {
+        return [
+          { name: "Memory 1", meals: [] },
+          { name: "Memory 2", meals: [] },
+          { name: "Memory 3", meals: [] },
+          { name: "Memory 4", meals: [] },
+          { name: "Memory 5", meals: [] }
+        ];
+      }
 
       function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
       function haptic() { try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {} }
@@ -759,6 +820,7 @@
         accent: "#ffffff",
         meals: clone(DEFAULT_MEALS),
         micros: clone(DEFAULT_MICROS),
+        memories: emptyMemories(),
         logs: {}
       };
       var now = new Date();
@@ -774,6 +836,7 @@
       var editingDraft = [];
       var openMacroIdx = -1;
       var openManageMealId = null;
+      var activeMemIdx = 0;
       var microsEditMode = false;
       var microsDraft = [];
       var resetMealsArmed = false;
@@ -843,24 +906,48 @@
       });
 
       function calcIngMacros(ing) {
-        if (ing.custom) return { kcal: Number(ing.kcal) || 0, protein: Number(ing.protein) || 0, carbs: Number(ing.carbs) || 0, fat: Number(ing.fat) || 0 };
+        if (ing.custom) {
+          return {
+            kcal: Number(ing.kcal) || 0, protein: Number(ing.protein) || 0,
+            carbs: Number(ing.carbs) || 0, fat: Number(ing.fat) || 0,
+            sodium: Number(ing.sodium) || 0, potassium: Number(ing.potassium) || 0
+          };
+        }
         var ratio = (Number(ing.qty) || 0) / Math.max(0.001, Number(ing.baseQty) || 1);
-        return { kcal: (Number(ing.kcal) || 0) * ratio, protein: (Number(ing.protein) || 0) * ratio, carbs: (Number(ing.carbs) || 0) * ratio, fat: (Number(ing.fat) || 0) * ratio };
+        return {
+          kcal: (Number(ing.kcal) || 0) * ratio, protein: (Number(ing.protein) || 0) * ratio,
+          carbs: (Number(ing.carbs) || 0) * ratio, fat: (Number(ing.fat) || 0) * ratio,
+          sodium: (Number(ing.sodium) || 0) * ratio, potassium: (Number(ing.potassium) || 0) * ratio
+        };
       }
 
       function getMealMacros(meal, log) {
-        if (!meal.ingredients) return { kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, edited: false };
+        if (!meal.ingredients) {
+          return {
+            kcal: meal.kcal || 0, protein: meal.protein || 0, carbs: meal.carbs || 0, fat: meal.fat || 0,
+            sodium: meal.sodium || 0, potassium: meal.potassium || 0, edited: false
+          };
+        }
         var ov = log && log.overrides && log.overrides[meal.id];
-        if (!ov) return { kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, edited: false };
-        var kcal = 0, protein = 0, carbs = 0, fat = 0;
+        if (!ov) {
+          return {
+            kcal: meal.kcal || 0, protein: meal.protein || 0, carbs: meal.carbs || 0, fat: meal.fat || 0,
+            sodium: meal.sodium || 0, potassium: meal.potassium || 0, edited: false
+          };
+        }
+        var kcal = 0, protein = 0, carbs = 0, fat = 0, sodium = 0, potassium = 0;
         for (var i = 0; i < ov.length; i++) {
           var m = calcIngMacros(ov[i]);
-          kcal += m.kcal; protein += m.protein; carbs += m.carbs; fat += m.fat;
+          kcal += m.kcal; protein += m.protein; carbs += m.carbs; fat += m.fat; sodium += m.sodium; potassium += m.potassium;
         }
-        return { kcal: Math.round(kcal), protein: Math.round(protein * 10) / 10, carbs: Math.round(carbs * 10) / 10, fat: Math.round(fat * 10) / 10, edited: true };
+        return {
+          kcal: Math.round(kcal), protein: Math.round(protein * 10) / 10,
+          carbs: Math.round(carbs * 10) / 10, fat: Math.round(fat * 10) / 10,
+          sodium: Math.round(sodium), potassium: Math.round(potassium), edited: true
+        };
       }
 
-      function calcMicroToday(item, checked) {
+      function calcMicroToday(item, checked, log) {
         var sum = 0;
         if (checked.indexOf("m1") !== -1) sum += Number(item.m1) || 0;
         if (checked.indexOf("m2") !== -1) sum += Number(item.m2) || 0;
@@ -869,6 +956,20 @@
         if (checked.indexOf("banana") !== -1) sum += Number(item.banana) || 0;
         if (checked.indexOf("honey") !== -1) sum += Number(item.honey) || 0;
         if (checked.indexOf("supps") !== -1) sum += Number(item.supps) || 0;
+
+        // Also include sodium/potassium from custom meals & extra items
+        var nm = item.name.toLowerCase();
+        if (log && (nm === "sodium" || nm === "potassium")) {
+          var defaults = ["m1", "m2", "curd", "almonds", "banana", "honey", "supps"];
+          state.meals.forEach(function (m) {
+            if (defaults.indexOf(m.id) === -1 && checked.indexOf(m.id) !== -1) {
+              sum += Number(m[nm]) || 0;
+            }
+          });
+          (log.extras || []).forEach(function (x) {
+            sum += Number(x[nm]) || 0;
+          });
+        }
         return sum;
       }
 
@@ -883,6 +984,8 @@
               if (typeof parsed.accent === "string") state.accent = parsed.accent;
               if (Array.isArray(parsed.meals)) state.meals = parsed.meals;
               if (Array.isArray(parsed.micros) && parsed.micros.length && typeof parsed.micros[0].curd === "number") state.micros = parsed.micros;
+              if (Array.isArray(parsed.memories) && parsed.memories.length === 5) state.memories = parsed.memories;
+              else state.memories = emptyMemories();
               if (parsed.logs && typeof parsed.logs === "object") state.logs = parsed.logs;
             }
           }
@@ -926,8 +1029,8 @@
         var kItem = state.micros.find(function (u) { return u.name.toLowerCase() === "potassium"; });
         return {
           kcal: kcal, protein: protein, carbs: carbs, fat: fat, water: water,
-          sodium: naItem ? calcMicroToday(naItem, checked) : 0,
-          potassium: kItem ? calcMicroToday(kItem, checked) : 0,
+          sodium: naItem ? calcMicroToday(naItem, checked, log) : 0,
+          potassium: kItem ? calcMicroToday(kItem, checked, log) : 0,
           count: count,
           hasAny: count > 0 || extras.length > 0 || water > 0
         };
@@ -1011,7 +1114,7 @@
             el.className = "extra-item";
             el.innerHTML =
               '<div><div style="font-size:14px; font-weight:600;">' + x.name + '</div>' +
-              '<div style="font-size:11px; color:var(--muted);">' + x.kcal + ' kcal · ' + x.protein + 'g P</div></div>' +
+              '<div style="font-size:11px; color:var(--muted);">' + x.kcal + ' kcal · ' + x.protein + 'g P · Na ' + (x.sodium || 0) + 'mg</div></div>' +
               '<button type="button" class="del-btn" aria-label="Delete">×</button>';
             el.querySelector(".del-btn").addEventListener("click", function () {
               haptic();
@@ -1090,7 +1193,7 @@
             });
             wrap.appendChild(card);
           } else {
-            var val = calcMicroToday(item, checked);
+            var val = calcMicroToday(item, checked, log);
             var pct = item.target > 0 ? Math.round((val / item.target) * 100) : 0;
             var row = document.createElement("div");
             row.className = "micro-row" + (item.pinned ? " pinned" : "");
@@ -1334,11 +1437,15 @@
             drawer.innerHTML =
               '<div class="field" style="margin-bottom:8px;"><label>Ingredient Name</label><input type="text" class="micro-input" data-k="name" value="' + ing.name.replace(/"/g, '"') + '" /></div>' +
               '<div style="font-size:10px; color:var(--muted); margin-bottom:6px; text-transform:uppercase;">Edit base macros' + suffix + '</div>' +
-              '<div class="field-4">' +
-                '<div><label>Kcal</label><input type="number" step="any" data-k="kcal" value="' + ing.kcal + '" /></div>' +
-                '<div><label>Prot</label><input type="number" step="any" data-k="protein" value="' + ing.protein + '" /></div>' +
-                '<div><label>Carb</label><input type="number" step="any" data-k="carbs" value="' + ing.carbs + '" /></div>' +
-                '<div><label>Fat</label><input type="number" step="any" data-k="fat" value="' + ing.fat + '" /></div>' +
+              '<div class="field-3" style="margin-bottom:6px;">' +
+                '<div><label>Kcal</label><input type="number" step="any" data-k="kcal" value="' + (ing.kcal || 0) + '" /></div>' +
+                '<div><label>Prot</label><input type="number" step="any" data-k="protein" value="' + (ing.protein || 0) + '" /></div>' +
+                '<div><label>Carb</label><input type="number" step="any" data-k="carbs" value="' + (ing.carbs || 0) + '" /></div>' +
+              '</div>' +
+              '<div class="field-3">' +
+                '<div><label>Fat</label><input type="number" step="any" data-k="fat" value="' + (ing.fat || 0) + '" /></div>' +
+                '<div><label>Na (mg)</label><input type="number" step="any" data-k="sodium" value="' + (ing.sodium || 0) + '" /></div>' +
+                '<div><label>K (mg)</label><input type="number" step="any" data-k="potassium" value="' + (ing.potassium || 0) + '" /></div>' +
               '</div>';
             drawer.querySelectorAll("input").forEach(function (inp) {
               inp.addEventListener("input", function () {
@@ -1367,8 +1474,20 @@
       }
 
       // Multi-page Settings
-      var SETTINGS_TITLES = { menu: "Settings", goals: "Goals", meals: "Manage Meals", "add-meal": "Add Custom Meal", theme: "Appearance & Theme", backup: "Backup & Data" };
+      var SETTINGS_TITLES = {
+        menu: "Settings",
+        memory: "Memory (5 Slots)",
+        "memory-edit": "Edit Memory",
+        goals: "Goals",
+        meals: "Manage Meals",
+        "add-meal": "Add Custom Meal",
+        theme: "Appearance & Theme",
+        backup: "Backup & Data"
+      };
+      var currentSettingsPage = "menu";
+
       function showSettingsPage(page) {
+        currentSettingsPage = page;
         document.querySelectorAll(".settings-page").forEach(function (p) { p.classList.remove("active"); });
         $("sp-" + page).classList.add("active");
         $("settings-title").textContent = SETTINGS_TITLES[page] || "Settings";
@@ -1376,6 +1495,60 @@
         resetMealsArmed = false;
         $("reset-plan-btn").textContent = "Reset Defaults";
         if (page === "meals") renderManageMeals();
+        if (page === "memory") renderMemorySlots();
+        if (page === "memory-edit") renderMemoryEditor();
+      }
+
+      function renderMemorySlots() {
+        var wrap = $("memory-slots-list");
+        wrap.innerHTML = "";
+        state.memories.forEach(function (mem, idx) {
+          var count = (mem.meals || []).length;
+          var totK = (mem.meals || []).reduce(function (a, m) { return a + (Number(m.kcal) || 0); }, 0);
+          var row = document.createElement("div");
+          row.className = "settings-menu-item";
+          row.innerHTML =
+            '<div>' +
+              '<div class="settings-menu-title">' + (mem.name || ("Memory " + (idx + 1))) + '</div>' +
+              '<div class="settings-menu-sub">' + (count > 0 ? count + " meals · " + Math.round(totK) + " kcal" : "Empty slot — tap to save or create") + '</div>' +
+            '</div>' +
+            '<span style="color:var(--muted);">›</span>';
+          row.addEventListener("click", function () {
+            haptic();
+            activeMemIdx = idx;
+            showSettingsPage("memory-edit");
+          });
+          wrap.appendChild(row);
+        });
+      }
+
+      function renderMemoryEditor() {
+        var mem = state.memories[activeMemIdx];
+        $("settings-title").textContent = "Slot " + (activeMemIdx + 1) + " · Memory";
+        $("mem-name-input").value = mem.name || ("Memory " + (activeMemIdx + 1));
+        var wrap = $("mem-meals-list");
+        wrap.innerHTML = "";
+        if (!mem.meals || mem.meals.length === 0) {
+          wrap.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:6px 0;">Empty. Copy your current daily plan above or add new meals below.</div>';
+          return;
+        }
+        mem.meals.forEach(function (m, mIdx) {
+          var el = document.createElement("div");
+          el.className = "manage-block";
+          el.innerHTML =
+            '<div class="manage-row">' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:13px; font-weight:600;">' + m.name + '</div>' +
+                '<div style="font-size:11px; color:var(--muted);">' + m.kcal + ' kcal · ' + m.protein + 'g P · Na ' + (m.sodium || 0) + 'mg</div>' +
+              '</div>' +
+              '<button type="button" class="del-btn" aria-label="Remove">×</button>' +
+            '</div>';
+          el.querySelector(".del-btn").addEventListener("click", function () {
+            mem.meals.splice(mIdx, 1);
+            saveState(); renderMemoryEditor();
+          });
+          wrap.appendChild(el);
+        });
       }
 
       function renderManageMeals() {
@@ -1416,11 +1589,15 @@
             drawer.innerHTML =
               '<div class="field" style="margin-bottom:6px;"><label>Meal Name</label><input type="text" class="micro-input" data-k="name" value="' + m.name.replace(/"/g, '"') + '" /></div>' +
               '<div class="field" style="margin-bottom:8px;"><label>Description</label><input type="text" class="micro-input" data-k="desc" value="' + (m.desc || '').replace(/"/g, '"') + '" /></div>' +
-              '<div class="field-4">' +
-                '<div><label>Kcal</label><input type="number" step="any" class="micro-input" data-k="kcal" value="' + m.kcal + '" /></div>' +
-                '<div><label>Prot</label><input type="number" step="any" class="micro-input" data-k="protein" value="' + m.protein + '" /></div>' +
-                '<div><label>Carb</label><input type="number" step="any" class="micro-input" data-k="carbs" value="' + m.carbs + '" /></div>' +
-                '<div><label>Fat</label><input type="number" step="any" class="micro-input" data-k="fat" value="' + m.fat + '" /></div>' +
+              '<div class="field-3" style="margin-bottom:6px;">' +
+                '<div><label>Kcal</label><input type="number" step="any" class="micro-input" data-k="kcal" value="' + (m.kcal || 0) + '" /></div>' +
+                '<div><label>Prot</label><input type="number" step="any" class="micro-input" data-k="protein" value="' + (m.protein || 0) + '" /></div>' +
+                '<div><label>Carb</label><input type="number" step="any" class="micro-input" data-k="carbs" value="' + (m.carbs || 0) + '" /></div>' +
+              '</div>' +
+              '<div class="field-3">' +
+                '<div><label>Fat</label><input type="number" step="any" class="micro-input" data-k="fat" value="' + (m.fat || 0) + '" /></div>' +
+                '<div><label>Na (mg)</label><input type="number" step="any" class="micro-input" data-k="sodium" value="' + (m.sodium || 0) + '" /></div>' +
+                '<div><label>K (mg)</label><input type="number" step="any" class="micro-input" data-k="potassium" value="' + (m.potassium || 0) + '" /></div>' +
               '</div>';
             drawer.querySelectorAll("input").forEach(function (inp) {
               inp.addEventListener("input", function () {
@@ -1453,6 +1630,8 @@
           $("extra-prot").value = tpl.protein;
           $("extra-carbs").value = tpl.carbs;
           $("extra-fat").value = tpl.fat;
+          $("extra-na").value = tpl.sodium || 0;
+          $("extra-k").value = tpl.potassium || 0;
         });
         tplWrap.appendChild(b);
       });
@@ -1546,9 +1725,10 @@
         editingDraft.push({
           id: "c_" + Date.now(), name: $("new-ing-name").value.trim() || "Custom ingredient", custom: true,
           kcal: Number($("new-ing-kcal").value) || 0, protein: Number($("new-ing-prot").value) || 0,
-          carbs: Number($("new-ing-carbs").value) || 0, fat: Number($("new-ing-fat").value) || 0
+          carbs: Number($("new-ing-carbs").value) || 0, fat: Number($("new-ing-fat").value) || 0,
+          sodium: Number($("new-ing-na").value) || 0, potassium: Number($("new-ing-k").value) || 0
         });
-        ["new-ing-name","new-ing-kcal","new-ing-prot","new-ing-carbs","new-ing-fat"].forEach(function (id) { $(id).value = ""; });
+        ["new-ing-name","new-ing-kcal","new-ing-prot","new-ing-carbs","new-ing-fat","new-ing-na","new-ing-k"].forEach(function (id) { $(id).value = ""; });
         renderMealEditorList();
       });
       $("reset-meal-btn").addEventListener("click", function () {
@@ -1570,10 +1750,11 @@
         getDayLog(currentDate).extras.push({
           id: String(Date.now()), name: $("extra-name").value.trim() || "Extra item",
           kcal: Number($("extra-kcal").value) || 0, protein: Number($("extra-prot").value) || 0,
-          carbs: Number($("extra-carbs").value) || 0, fat: Number($("extra-fat").value) || 0
+          carbs: Number($("extra-carbs").value) || 0, fat: Number($("extra-fat").value) || 0,
+          sodium: Number($("extra-na").value) || 0, potassium: Number($("extra-k").value) || 0
         });
         saveState(); $("extra-modal").classList.remove("open");
-        ["extra-name","extra-kcal","extra-prot","extra-carbs","extra-fat"].forEach(function (id) { $(id).value = ""; });
+        ["extra-name","extra-kcal","extra-prot","extra-carbs","extra-fat","extra-na","extra-k"].forEach(function (id) { $(id).value = ""; });
         renderToday();
       });
 
@@ -1586,10 +1767,48 @@
         showSettingsPage("menu");
         $("settings-modal").classList.add("open");
       });
-      $("settings-back-btn").addEventListener("click", function () { showSettingsPage("menu"); });
+      $("settings-back-btn").addEventListener("click", function () {
+        showSettingsPage(currentSettingsPage === "memory-edit" ? "memory" : "menu");
+      });
       $("close-settings-btn").addEventListener("click", function () { $("settings-modal").classList.remove("open"); });
       document.querySelectorAll(".settings-menu-item").forEach(function (item) {
         item.addEventListener("click", function () { haptic(); showSettingsPage(item.getAttribute("data-sp")); });
+      });
+
+      // Memory Slot editor events
+      $("mem-name-input").addEventListener("input", function (e) {
+        state.memories[activeMemIdx].name = e.target.value;
+        saveState();
+      });
+      $("mem-copy-btn").addEventListener("click", function () {
+        haptic();
+        state.memories[activeMemIdx].meals = clone(state.meals);
+        saveState(); renderMemoryEditor();
+        showToast("Copied current meals into slot");
+      });
+      $("mem-load-btn").addEventListener("click", function () {
+        haptic();
+        var mem = state.memories[activeMemIdx];
+        if (!mem.meals || !mem.meals.length) { showToast("This memory slot is empty"); return; }
+        state.meals = clone(mem.meals);
+        saveState(); renderToday();
+        showToast("Loaded " + (mem.name || "Memory"));
+      });
+      $("mem-add-meal-btn").addEventListener("click", function () {
+        var name = $("mem-cm-name").value.trim(); if (!name) return;
+        state.memories[activeMemIdx].meals.push({
+          id: "mm_" + Date.now(), name: name, desc: "",
+          kcal: Number($("mem-cm-kcal").value) || 0, protein: Number($("mem-cm-prot").value) || 0,
+          carbs: Number($("mem-cm-carbs").value) || 0, fat: Number($("mem-cm-fat").value) || 0,
+          sodium: Number($("mem-cm-na").value) || 0, potassium: Number($("mem-cm-k").value) || 0
+        });
+        ["mem-cm-name","mem-cm-kcal","mem-cm-prot","mem-cm-carbs","mem-cm-fat","mem-cm-na","mem-cm-k"].forEach(function (id) { $(id).value = ""; });
+        saveState(); renderMemoryEditor();
+      });
+      $("mem-clear-btn").addEventListener("click", function () {
+        state.memories[activeMemIdx].meals = [];
+        saveState(); renderMemoryEditor();
+        showToast("Memory slot cleared");
       });
 
       $("save-goals-btn").addEventListener("click", function () {
@@ -1609,10 +1828,11 @@
         state.meals.push({
           id: "cm_" + Date.now(), name: name, desc: $("cm-desc").value.trim(),
           kcal: Number($("cm-kcal").value) || 0, protein: Number($("cm-prot").value) || 0,
-          carbs: Number($("cm-carbs").value) || 0, fat: Number($("cm-fat").value) || 0
+          carbs: Number($("cm-carbs").value) || 0, fat: Number($("cm-fat").value) || 0,
+          sodium: Number($("cm-na").value) || 0, potassium: Number($("cm-k").value) || 0
         });
         saveState();
-        ["cm-name","cm-desc","cm-kcal","cm-prot","cm-carbs","cm-fat"].forEach(function (id) { $(id).value = ""; });
+        ["cm-name","cm-desc","cm-kcal","cm-prot","cm-carbs","cm-fat","cm-na","cm-k"].forEach(function (id) { $(id).value = ""; });
         renderToday(); showToast("Added " + name); showSettingsPage("meals");
       });
 
@@ -1654,6 +1874,7 @@
               state = parsed;
               if (!Array.isArray(state.meals)) state.meals = clone(DEFAULT_MEALS);
               if (!Array.isArray(state.micros) || !state.micros.length || typeof state.micros[0].curd !== "number") state.micros = clone(DEFAULT_MICROS);
+              if (!Array.isArray(state.memories) || state.memories.length !== 5) state.memories = emptyMemories();
               saveState(); applyTheme(); renderToday(); $("settings-modal").classList.remove("open"); showToast("Backup restored");
             }
           } catch (err) { showToast("Invalid JSON file"); }
