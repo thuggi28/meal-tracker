@@ -63,6 +63,13 @@
     .metric-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .bar-track { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.2s ease; }
+    .water-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .water-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .water-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 0; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .water-btn:active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
     .meal-row {
       display: flex; align-items: center; gap: 10px; padding: 12px;
       background: var(--surface); border: 1px solid var(--border);
@@ -110,9 +117,9 @@
     .cal-day.today .cal-circle { outline: 1.5px dashed var(--muted); outline-offset: 2px; }
     .cal-tag { font-size: 9px; color: var(--muted); margin-top: 2px; line-height: 1; }
     .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px; }
-    .seg button { background: transparent; border: none; color: var(--muted); padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .seg button { background: transparent; border: none; color: var(--muted); padding: 6px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
     .seg button.active { background: var(--accent); color: var(--accent-fg); }
-    .chart-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .chart-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: flex-end; justify-content: center; z-index: 40; }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -181,6 +188,24 @@
         </div>
       </div>
 
+      <!-- WATER CARD -->
+      <div class="card">
+        <div class="water-row">
+          <div>
+            <div class="metric-label">Water</div>
+            <div class="metric-val" id="sum-water" style="font-size:20px;">0.00 L</div>
+          </div>
+          <div class="metric-sub" id="goal-water-sub" style="text-align:right;">of 4.0 L</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="bar-water" style="width:0%"></div></div>
+        <div class="water-btns">
+          <button type="button" class="water-btn" data-w="-250">-250</button>
+          <button type="button" class="water-btn" data-w="250">+250ml</button>
+          <button type="button" class="water-btn" data-w="500">+500ml</button>
+          <button type="button" class="water-btn" data-w="1000">+1L</button>
+        </div>
+      </div>
+
       <div id="meals-list"></div>
 
       <div style="margin: 14px 0 8px; display:flex; justify-content:space-between; align-items:center;">
@@ -220,8 +245,9 @@
       <div class="card">
         <div class="chart-controls">
           <div class="seg" id="metric-seg">
-            <button type="button" data-m="kcal" class="active">Calories</button>
-            <button type="button" data-m="protein">Protein</button>
+            <button type="button" data-m="kcal" class="active">Cal</button>
+            <button type="button" data-m="protein">Prot</button>
+            <button type="button" data-m="water">Water</button>
           </div>
           <div class="seg" id="range-seg">
             <button type="button" data-r="7" class="active">7D</button>
@@ -235,7 +261,7 @@
       <div class="card">
         <div class="summary-grid">
           <div><div class="metric-label">Avg Calories</div><div class="metric-val" id="avg-kcal">-</div><div class="metric-sub" id="avg-days">0 days logged</div></div>
-          <div><div class="metric-label">Avg Protein</div><div class="metric-val" id="avg-prot">-</div><div class="metric-sub">per logged day</div></div>
+          <div><div class="metric-label">Avg Protein</div><div class="metric-val" id="avg-prot">-</div><div class="metric-sub" id="avg-water-sub">Water: -</div></div>
         </div>
       </div>
     </section>
@@ -303,6 +329,7 @@
         <div class="field"><label>Calorie Goal (kcal)</label><input type="number" id="goal-kcal-input" /></div>
         <div class="field"><label>Protein Goal (g)</label><input type="number" id="goal-prot-input" /></div>
       </div>
+      <div class="field"><label>Water Goal (ml)</label><input type="number" step="250" id="goal-water-input" placeholder="4000" /></div>
       <button type="button" class="btn btn-primary" id="save-goals-btn" style="margin-bottom:12px;">Save Goals</button>
       <div class="btn-row">
         <button type="button" class="btn" id="export-btn">Export JSON</button>
@@ -361,7 +388,7 @@
       ];
 
       var STORAGE_KEY = "diet_tracker_v1";
-      var state = { goals: { kcal: 2000, protein: 150 }, theme: "dark", logs: {} };
+      var state = { goals: { kcal: 2000, protein: 150, water: 4000 }, theme: "dark", logs: {} };
       var now = new Date();
       var currentDate = toISO(now);
       var calYear = now.getFullYear();
@@ -418,7 +445,13 @@
           if (raw) {
             var parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") {
-              if (parsed.goals) state.goals = { kcal: Number(parsed.goals.kcal) || 2000, protein: Number(parsed.goals.protein) || 150 };
+              if (parsed.goals) {
+                state.goals = {
+                  kcal: Number(parsed.goals.kcal) || 2000,
+                  protein: Number(parsed.goals.protein) || 150,
+                  water: Number(parsed.goals.water) || 4000
+                };
+              }
               if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
               if (parsed.logs && typeof parsed.logs === "object") state.logs = parsed.logs;
             }
@@ -438,17 +471,19 @@
       }
 
       function getDayLog(iso) {
-        if (!state.logs[iso]) state.logs[iso] = { checked: [], extras: [], overrides: {} };
+        if (!state.logs[iso]) state.logs[iso] = { checked: [], extras: [], overrides: {}, water: 0 };
         if (!Array.isArray(state.logs[iso].checked)) state.logs[iso].checked = [];
         if (!Array.isArray(state.logs[iso].extras)) state.logs[iso].extras = [];
         if (!state.logs[iso].overrides || typeof state.logs[iso].overrides !== "object") state.logs[iso].overrides = {};
+        if (typeof state.logs[iso].water !== "number") state.logs[iso].water = Number(state.logs[iso].water) || 0;
         return state.logs[iso];
       }
 
       function calcTotals(iso) {
         var log = state.logs[iso];
-        if (!log) return { kcal: 0, protein: 0, carbs: 0, fat: 0, count: 0, hasAny: false };
+        if (!log) return { kcal: 0, protein: 0, carbs: 0, fat: 0, water: 0, count: 0, hasAny: false };
         var kcal = 0, protein = 0, carbs = 0, fat = 0, count = 0;
+        var water = Number(log.water) || 0;
         var checked = Array.isArray(log.checked) ? log.checked : [];
         var extras = Array.isArray(log.extras) ? log.extras : [];
         for (var i = 0; i < FIXED_MEALS.length; i++) {
@@ -465,7 +500,7 @@
           carbs += Number(x.carbs) || 0;
           fat += Number(x.fat) || 0;
         }
-        return { kcal: kcal, protein: protein, carbs: carbs, fat: fat, count: count, hasAny: count > 0 || extras.length > 0 };
+        return { kcal: kcal, protein: protein, carbs: carbs, fat: fat, water: water, count: count, hasAny: count > 0 || extras.length > 0 || water > 0 };
       }
 
       function renderToday() {
@@ -483,6 +518,10 @@
 
         $("sum-macros").textContent = "C: " + t.carbs.toFixed(1) + "g · F: " + t.fat.toFixed(1) + "g";
         $("sum-count").textContent = t.count + "/" + FIXED_MEALS.length + " meals";
+
+        $("sum-water").textContent = (t.water / 1000).toFixed(2) + " L";
+        $("goal-water-sub").textContent = "of " + (state.goals.water / 1000).toFixed(1) + " L";
+        $("bar-water").style.width = Math.min(100, (t.water / Math.max(1, state.goals.water)) * 100) + "%";
 
         var list = $("meals-list");
         list.innerHTML = "";
@@ -630,13 +669,13 @@
 
             var cell = document.createElement("div");
             cell.className = "cal-day" + (hit ? " hit" : t.hasAny ? " partial" : "") + (iso === todayISO ? " today" : "");
-            cell.innerHTML = '<div class="cal-circle">' + dayNum + '</div><div class="cal-tag">' + (t.hasAny ? Math.round(t.kcal) : "") + '</div>';
+            cell.innerHTML = '<div class="cal-circle">' + dayNum + '</div><div class="cal-tag">' + (t.kcal > 0 ? Math.round(t.kcal) : t.water > 0 ? (t.water/1000).toFixed(1)+"L" : "") + '</div>';
             cell.addEventListener("click", function () {
               $("day-detail-card").style.display = "block";
               $("detail-date").textContent = iso;
               $("detail-summary").textContent = t.hasAny
-                ? Math.round(t.kcal) + " kcal · " + t.protein.toFixed(1) + "g protein · " + t.count + "/" + FIXED_MEALS.length + " meals"
-                : "No meals logged on this day.";
+                ? Math.round(t.kcal) + " kcal · " + t.protein.toFixed(1) + "g P · " + (t.water/1000).toFixed(2) + "L water · " + t.count + "/" + FIXED_MEALS.length + " meals"
+                : "No entries logged on this day.";
               $("detail-jump-btn").onclick = function () { currentDate = iso; switchTab("today"); };
             });
             grid.appendChild(cell);
@@ -665,19 +704,26 @@
           d.setDate(cur.getDate() - i);
           var iso = toISO(d);
           var t = calcTotals(iso);
-          pts.push({ iso: iso, label: iso.slice(5), val: chartMetric === "kcal" ? t.kcal : t.protein, hasAny: t.hasAny });
+          var v = chartMetric === "kcal" ? t.kcal : chartMetric === "protein" ? t.protein : t.water / 1000;
+          var hasPoint = chartMetric === "water" ? t.water > 0 : t.kcal > 0 || t.protein > 0;
+          pts.push({ iso: iso, label: iso.slice(5), val: v, hasAny: hasPoint });
         }
 
-        var logged = pts.filter(function (p) { return p.hasAny; });
-        var avgK = logged.length ? logged.reduce(function (a, p) { return a + calcTotals(p.iso).kcal; }, 0) / logged.length : 0;
-        var avgP = logged.length ? logged.reduce(function (a, p) { return a + calcTotals(p.iso).protein; }, 0) / logged.length : 0;
-        $("avg-kcal").textContent = logged.length ? Math.round(avgK) : "-";
-        $("avg-prot").textContent = logged.length ? avgP.toFixed(1) + "g" : "-";
-        $("avg-days").textContent = logged.length + " logged day" + (logged.length === 1 ? "" : "s");
+        var loggedDiet = pts.filter(function (p) { var tt = calcTotals(p.iso); return tt.kcal > 0 || tt.protein > 0; });
+        var loggedWater = pts.filter(function (p) { return calcTotals(p.iso).water > 0; });
+        var avgK = loggedDiet.length ? loggedDiet.reduce(function (a, p) { return a + calcTotals(p.iso).kcal; }, 0) / loggedDiet.length : 0;
+        var avgP = loggedDiet.length ? loggedDiet.reduce(function (a, p) { return a + calcTotals(p.iso).protein; }, 0) / loggedDiet.length : 0;
+        var avgW = loggedWater.length ? loggedWater.reduce(function (a, p) { return a + calcTotals(p.iso).water; }, 0) / loggedWater.length / 1000 : 0;
 
-        var goalVal = chartMetric === "kcal" ? state.goals.kcal : state.goals.protein;
-        var maxVal = Math.max.apply(null, [goalVal * 1.15, 10].concat(pts.map(function (p) { return p.val; })));
-        var W = 400, H = 200, padL = 38, padR = 14, padT = 16, padB = 28;
+        $("avg-kcal").textContent = loggedDiet.length ? Math.round(avgK) : "-";
+        $("avg-prot").textContent = loggedDiet.length ? avgP.toFixed(1) + "g" : "-";
+        $("avg-days").textContent = loggedDiet.length + " logged day" + (loggedDiet.length === 1 ? "" : "s");
+        $("avg-water-sub").textContent = "Avg water: " + (loggedWater.length ? avgW.toFixed(2) + " L" : "-");
+
+        var goalVal = chartMetric === "kcal" ? state.goals.kcal : chartMetric === "protein" ? state.goals.protein : state.goals.water / 1000;
+        var unitSuffix = chartMetric === "kcal" ? " kcal" : chartMetric === "protein" ? "g" : " L";
+        var maxVal = Math.max.apply(null, [goalVal * 1.15, 1].concat(pts.map(function (p) { return p.val; })));
+        var W = 400, H = 200, padL = 40, padR = 14, padT = 16, padB = 28;
         var plotW = W - padL - padR, plotH = H - padT - padB;
 
         function xPos(idx) { return padL + (pts.length === 1 ? plotW / 2 : (idx / (pts.length - 1)) * plotW); }
@@ -688,14 +734,15 @@
 
         var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:100%; overflow:visible;">';
         svg += '<line x1="' + padL + '" y1="' + goalY + '" x2="' + (W - padR) + '" y2="' + goalY + '" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1" />';
-        svg += '<text x="' + (padL - 6) + '" y="' + (goalY + 3) + '" text-anchor="end" font-size="9" fill="var(--muted)">' + goalVal + '</text>';
+        svg += '<text x="' + (padL - 6) + '" y="' + (goalY + 3) + '" text-anchor="end" font-size="9" fill="var(--muted)">' + (chartMetric === "water" ? goalVal.toFixed(1) + "L" : goalVal) + '</text>';
         svg += '<text x="' + (padL - 6) + '" y="' + (padT + plotH + 3) + '" text-anchor="end" font-size="9" fill="var(--muted)">0</text>';
         if (linePts) svg += '<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="' + linePts + '" />';
         pts.forEach(function (p, idx) {
           var x = xPos(idx), y = yPos(p.val);
           var showLabel = chartRange <= 7 || idx % Math.ceil(chartRange / 6) === 0 || idx === pts.length - 1;
           if (p.hasAny) {
-            svg += '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="var(--accent)" style="cursor:pointer" data-tip="' + p.iso + ': ' + (Math.round(p.val * 10) / 10) + (chartMetric === "kcal" ? " kcal" : "g") + '" />';
+            var valStr = chartMetric === "water" ? p.val.toFixed(2) : String(Math.round(p.val * 10) / 10);
+            svg += '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="var(--accent)" style="cursor:pointer" data-tip="' + p.iso + ': ' + valStr + unitSuffix + '" />';
           } else {
             svg += '<circle cx="' + x + '" cy="' + (padT + plotH) + '" r="2" fill="var(--border)" />';
           }
@@ -720,6 +767,16 @@
       document.querySelectorAll(".nav-btn").forEach(function (b) {
         b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
       });
+      document.querySelectorAll(".water-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var delta = Number(b.getAttribute("data-w")) || 0;
+          var log = getDayLog(currentDate);
+          log.water = Math.max(0, (Number(log.water) || 0) + delta);
+          saveState();
+          renderToday();
+        });
+      });
+
       $("date-input").addEventListener("change", function (e) { if (e.target.value) { currentDate = e.target.value; renderToday(); } });
       $("prev-day").addEventListener("click", function () { var d = new Date(currentDate + "T12:00:00"); d.setDate(d.getDate() - 1); currentDate = toISO(d); renderToday(); });
       $("next-day").addEventListener("click", function () { var d = new Date(currentDate + "T12:00:00"); d.setDate(d.getDate() + 1); currentDate = toISO(d); renderToday(); });
@@ -794,12 +851,14 @@
       $("settings-btn").addEventListener("click", function () {
         $("goal-kcal-input").value = state.goals.kcal;
         $("goal-prot-input").value = state.goals.protein;
+        $("goal-water-input").value = state.goals.water;
         $("settings-modal").classList.add("open");
       });
       $("close-settings-btn").addEventListener("click", function () { $("settings-modal").classList.remove("open"); });
       $("save-goals-btn").addEventListener("click", function () {
         state.goals.kcal = Math.max(100, Number($("goal-kcal-input").value) || 2000);
         state.goals.protein = Math.max(10, Number($("goal-prot-input").value) || 150);
+        state.goals.water = Math.max(250, Number($("goal-water-input").value) || 4000);
         saveState(); $("settings-modal").classList.remove("open"); renderToday();
       });
       $("export-btn").addEventListener("click", function () {
