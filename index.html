@@ -82,7 +82,7 @@
     }
     .meal-row.done .checkbox { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
     .meal-info { flex: 1; min-width: 0; }
-    .meal-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .meal-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .edited-badge { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 5px; border: 1px solid var(--muted); border-radius: 6px; color: var(--muted); font-weight: 600; }
     .meal-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .meal-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -98,7 +98,7 @@
     .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
     .btn-row { display: flex; gap: 8px; }
     .extra-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: var(--surface); }
-    .del-btn { background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 6px; }
+    .del-btn { background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 6px; line-height: 1; }
     nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); display: flex; justify-content: center; z-index: 20; }
     .nav-inner { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(3, 1fr); }
     .nav-btn { background: transparent; border: none; color: var(--muted); padding: 12px 0 14px; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
@@ -123,28 +123,32 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: flex-end; justify-content: center; z-index: 40; }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 20px 20px 0 0; padding: 18px 16px 28px;
     }
-    .field { margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
     .field input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
-    .field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .ing-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 0; border-bottom: 1px solid var(--border);
-    }
+    .field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .field-4 input { padding: 7px 6px; font-size: 12px; }
+    .ing-block { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .ing-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .ing-info { flex: 1; min-width: 0; }
     .ing-name { font-size: 13px; font-weight: 600; }
     .ing-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .ing-qty-wrap { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .ing-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .ing-qty {
-      width: 68px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 13px; text-align: right;
+      width: 56px; padding: 6px 6px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12px; text-align: right;
     }
-    .ing-unit { font-size: 11px; color: var(--muted); width: 22px; }
+    .ing-unit { font-size: 11px; color: var(--muted); width: 18px; }
+    .macro-drawer { margin-top: 8px; padding: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+    .macro-drawer label { font-size: 9px; color: var(--muted); display: block; margin-bottom: 2px; text-transform: uppercase; }
     .add-ing-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .manage-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; background: var(--bg); }
+    .section-divider { margin: 16px 0 12px; padding-top: 14px; border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -152,11 +156,11 @@
     <header>
       <div class="title">
         <h1>Diet Log</h1>
-        <p id="header-sub">Fixed plan · Local storage</p>
+        <p id="header-sub">Custom plan · Local storage</p>
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="icon-btn" id="theme-btn" title="Toggle theme">◐</button>
-        <button type="button" class="icon-btn" id="settings-btn" title="Goals & backup">⚙</button>
+        <button type="button" class="icon-btn" id="settings-btn" title="Goals & meals">⚙</button>
       </div>
     </header>
 
@@ -318,11 +322,11 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL -->
+  <!-- SETTINGS & MANAGE MEALS MODAL -->
   <div class="modal-backdrop" id="settings-modal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong>Goals & Backup</strong>
+        <strong>Settings & Meals</strong>
         <button type="button" class="del-btn" id="close-settings-btn">×</button>
       </div>
       <div class="field-2">
@@ -330,12 +334,36 @@
         <div class="field"><label>Protein Goal (g)</label><input type="number" id="goal-prot-input" /></div>
       </div>
       <div class="field"><label>Water Goal (ml)</label><input type="number" step="250" id="goal-water-input" placeholder="4000" /></div>
-      <button type="button" class="btn btn-primary" id="save-goals-btn" style="margin-bottom:12px;">Save Goals</button>
-      <div class="btn-row">
-        <button type="button" class="btn" id="export-btn">Export JSON</button>
-        <button type="button" class="btn" id="import-btn">Import JSON</button>
+      <button type="button" class="btn btn-primary" id="save-goals-btn">Save Goals</button>
+
+      <div class="section-divider">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="metric-label">Manage Daily Meals</span>
+          <button type="button" class="edit-pill" id="reset-plan-btn">Reset Defaults</button>
+        </div>
+        <div id="manage-meals-list"></div>
+
+        <div class="add-ing-box">
+          <div class="metric-label" style="margin-bottom:8px;">Add Custom Meal</div>
+          <div class="field"><input type="text" id="cm-name" placeholder="Meal name (e.g., Paneer Roll)" /></div>
+          <div class="field"><input type="text" id="cm-desc" placeholder="Short description (optional)" /></div>
+          <div class="field-4">
+            <div class="field"><label>Kcal</label><input type="number" id="cm-kcal" placeholder="0" /></div>
+            <div class="field"><label>Prot</label><input type="number" step="0.1" id="cm-prot" placeholder="0" /></div>
+            <div class="field"><label>Carb</label><input type="number" step="0.1" id="cm-carbs" placeholder="0" /></div>
+            <div class="field"><label>Fat</label><input type="number" step="0.1" id="cm-fat" placeholder="0" /></div>
+          </div>
+          <button type="button" class="btn" id="add-custom-meal-btn">+ Add to Daily Plan</button>
+        </div>
       </div>
-      <input type="file" id="import-file" accept=".json" style="display:none" />
+
+      <div class="section-divider">
+        <div class="btn-row">
+          <button type="button" class="btn" id="export-btn">Export JSON</button>
+          <button type="button" class="btn" id="import-btn">Import JSON</button>
+        </div>
+        <input type="file" id="import-file" accept=".json" style="display:none" />
+      </div>
     </div>
   </div>
 
@@ -349,7 +377,7 @@
 
   <script>
     (function () {
-      var FIXED_MEALS = [
+      var DEFAULT_MEALS = [
         {
           id: "m1",
           name: "Meal 1",
@@ -387,8 +415,10 @@
         { id: "supps", name: "Cod Liver Oil + Multi", desc: "Daily capsules", kcal: 3, protein: 0, carbs: 0.1, fat: 0.3 }
       ];
 
+      function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
       var STORAGE_KEY = "diet_tracker_v1";
-      var state = { goals: { kcal: 2000, protein: 150, water: 4000 }, theme: "dark", logs: {} };
+      var state = { goals: { kcal: 2000, protein: 150, water: 4000 }, theme: "dark", meals: clone(DEFAULT_MEALS), logs: {} };
       var now = new Date();
       var currentDate = toISO(now);
       var calYear = now.getFullYear();
@@ -398,6 +428,7 @@
 
       var editingMealId = null;
       var editingDraft = [];
+      var openMacroIdx = -1;
 
       function $(id) { return document.getElementById(id); }
 
@@ -407,8 +438,6 @@
         var day = String(d.getDate()).padStart(2, "0");
         return y + "-" + m + "-" + day;
       }
-
-      function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
       function calcIngMacros(ing) {
         if (ing.custom) {
@@ -453,6 +482,7 @@
                 };
               }
               if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
+              if (Array.isArray(parsed.meals)) state.meals = parsed.meals;
               if (parsed.logs && typeof parsed.logs === "object") state.logs = parsed.logs;
             }
           }
@@ -486,8 +516,8 @@
         var water = Number(log.water) || 0;
         var checked = Array.isArray(log.checked) ? log.checked : [];
         var extras = Array.isArray(log.extras) ? log.extras : [];
-        for (var i = 0; i < FIXED_MEALS.length; i++) {
-          var m = FIXED_MEALS[i];
+        for (var i = 0; i < state.meals.length; i++) {
+          var m = state.meals[i];
           if (checked.indexOf(m.id) !== -1) {
             var mm = getMealMacros(m, log);
             kcal += mm.kcal; protein += mm.protein; carbs += mm.carbs; fat += mm.fat; count++;
@@ -517,7 +547,7 @@
         $("bar-prot").style.width = Math.min(100, (t.protein / Math.max(1, state.goals.protein)) * 100) + "%";
 
         $("sum-macros").textContent = "C: " + t.carbs.toFixed(1) + "g · F: " + t.fat.toFixed(1) + "g";
-        $("sum-count").textContent = t.count + "/" + FIXED_MEALS.length + " meals";
+        $("sum-count").textContent = t.count + "/" + state.meals.length + " meals";
 
         $("sum-water").textContent = (t.water / 1000).toFixed(2) + " L";
         $("goal-water-sub").textContent = "of " + (state.goals.water / 1000).toFixed(1) + " L";
@@ -525,7 +555,10 @@
 
         var list = $("meals-list");
         list.innerHTML = "";
-        FIXED_MEALS.forEach(function (m) {
+        if (state.meals.length === 0) {
+          list.innerHTML = '<div class="card" style="text-align:center; font-size:13px; color:var(--muted);">No daily meals yet. Tap ⚙ to add your custom meals.</div>';
+        }
+        state.meals.forEach(function (m) {
           var done = log.checked.indexOf(m.id) !== -1;
           var mm = getMealMacros(m, log);
           var row = document.createElement("div");
@@ -536,7 +569,7 @@
             '<div class="checkbox">' + (done ? "✓" : "") + '</div>' +
             '<div class="meal-info">' +
               '<div class="meal-name">' + m.name + (mm.edited ? ' <span class="edited-badge">Edited</span>' : '') + '</div>' +
-              '<div class="meal-desc">' + m.desc + '</div>' +
+              (m.desc ? '<div class="meal-desc">' + m.desc + '</div>' : '') +
             '</div>' +
             '<div class="meal-right">' +
               '<div class="meal-nums"><div class="meal-kcal">' + mm.kcal + '</div><div class="meal-prot">' + mm.protein + 'g P</div></div>' +
@@ -584,11 +617,12 @@
       }
 
       function openMealEditor(mealId) {
-        var meal = FIXED_MEALS.find(function (m) { return m.id === mealId; });
+        var meal = state.meals.find(function (m) { return m.id === mealId; });
         if (!meal || !meal.ingredients) return;
         var log = getDayLog(currentDate);
         editingMealId = mealId;
         editingDraft = log.overrides[mealId] ? clone(log.overrides[mealId]) : clone(meal.ingredients);
+        openMacroIdx = -1;
         $("edit-meal-title").textContent = "Edit " + meal.name + " (" + currentDate + ")";
         renderMealEditorList();
         $("meal-edit-modal").classList.add("open");
@@ -597,11 +631,17 @@
       function renderMealEditorList() {
         var wrap = $("edit-ing-list");
         wrap.innerHTML = "";
-        var totalK = 0, totalP = 0, totalC = 0, totalF = 0;
+        updateEditorTotals();
+
+        if (editingDraft.length === 0) {
+          wrap.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:8px 0;">All ingredients removed for today.</div>';
+          return;
+        }
 
         editingDraft.forEach(function (ing, idx) {
           var m = calcIngMacros(ing);
-          totalK += m.kcal; totalP += m.protein; totalC += m.carbs; totalF += m.fat;
+          var block = document.createElement("div");
+          block.className = "ing-block";
 
           var row = document.createElement("div");
           row.className = "ing-row";
@@ -611,33 +651,70 @@
                 '<div class="ing-name">' + ing.name + '</div>' +
                 '<div class="ing-sub">' + Math.round(m.kcal) + ' kcal · ' + m.protein.toFixed(1) + 'g P</div>' +
               '</div>' +
-              '<button type="button" class="del-btn" aria-label="Remove">×</button>';
-            row.querySelector(".del-btn").addEventListener("click", function () {
-              editingDraft.splice(idx, 1);
-              renderMealEditorList();
-            });
+              '<div class="ing-controls">' +
+                '<button type="button" class="edit-pill macro-toggle">Macros</button>' +
+                '<button type="button" class="del-btn" aria-label="Remove">×</button>' +
+              '</div>';
           } else {
             row.innerHTML =
               '<div class="ing-info">' +
                 '<div class="ing-name">' + ing.name + '</div>' +
                 '<div class="ing-sub">' + Math.round(m.kcal) + ' kcal · ' + m.protein.toFixed(1) + 'g P</div>' +
               '</div>' +
-              '<div class="ing-qty-wrap">' +
+              '<div class="ing-controls">' +
                 '<input type="number" step="any" class="ing-qty" value="' + ing.qty + '" />' +
                 '<span class="ing-unit">' + ing.unit + '</span>' +
+                '<button type="button" class="edit-pill macro-toggle">Macros</button>' +
+                '<button type="button" class="del-btn" aria-label="Remove">×</button>' +
               '</div>';
-            var input = row.querySelector(".ing-qty");
-            input.addEventListener("input", function () {
-              editingDraft[idx].qty = Number(input.value) || 0;
+            var qtyInput = row.querySelector(".ing-qty");
+            qtyInput.addEventListener("input", function () {
+              editingDraft[idx].qty = Number(qtyInput.value) || 0;
               updateEditorTotals();
               var nm = calcIngMacros(editingDraft[idx]);
               row.querySelector(".ing-sub").textContent = Math.round(nm.kcal) + " kcal · " + nm.protein.toFixed(1) + "g P";
             });
           }
-          wrap.appendChild(row);
-        });
 
-        $("edit-meal-total").textContent = Math.round(totalK) + " kcal · " + totalP.toFixed(1) + "g P · " + totalC.toFixed(1) + "g C · " + totalF.toFixed(1) + "g F";
+          row.querySelector(".del-btn").addEventListener("click", function () {
+            editingDraft.splice(idx, 1);
+            if (openMacroIdx === idx) openMacroIdx = -1;
+            else if (openMacroIdx > idx) openMacroIdx--;
+            renderMealEditorList();
+          });
+
+          row.querySelector(".macro-toggle").addEventListener("click", function () {
+            openMacroIdx = openMacroIdx === idx ? -1 : idx;
+            renderMealEditorList();
+          });
+
+          block.appendChild(row);
+
+          if (openMacroIdx === idx) {
+            var drawer = document.createElement("div");
+            drawer.className = "macro-drawer";
+            var labelSuffix = ing.custom ? "" : " (per " + ing.baseQty + ing.unit + ")";
+            drawer.innerHTML =
+              '<div style="font-size:10px; color:var(--muted); margin-bottom:6px; text-transform:uppercase;">Edit base macros' + labelSuffix + '</div>' +
+              '<div class="field-4">' +
+                '<div><label>Kcal</label><input type="number" step="any" data-k="kcal" value="' + ing.kcal + '" /></div>' +
+                '<div><label>Prot</label><input type="number" step="any" data-k="protein" value="' + ing.protein + '" /></div>' +
+                '<div><label>Carb</label><input type="number" step="any" data-k="carbs" value="' + ing.carbs + '" /></div>' +
+                '<div><label>Fat</label><input type="number" step="any" data-k="fat" value="' + ing.fat + '" /></div>' +
+              '</div>';
+            drawer.querySelectorAll("input").forEach(function (inp) {
+              inp.addEventListener("input", function () {
+                editingDraft[idx][inp.getAttribute("data-k")] = Number(inp.value) || 0;
+                updateEditorTotals();
+                var nm = calcIngMacros(editingDraft[idx]);
+                row.querySelector(".ing-sub").textContent = Math.round(nm.kcal) + " kcal · " + nm.protein.toFixed(1) + "g P";
+              });
+            });
+            block.appendChild(drawer);
+          }
+
+          wrap.appendChild(block);
+        });
       }
 
       function updateEditorTotals() {
@@ -647,6 +724,32 @@
           totalK += m.kcal; totalP += m.protein; totalC += m.carbs; totalF += m.fat;
         });
         $("edit-meal-total").textContent = Math.round(totalK) + " kcal · " + totalP.toFixed(1) + "g P · " + totalC.toFixed(1) + "g C · " + totalF.toFixed(1) + "g F";
+      }
+
+      function renderManageMeals() {
+        var wrap = $("manage-meals-list");
+        wrap.innerHTML = "";
+        if (state.meals.length === 0) {
+          wrap.innerHTML = '<div style="font-size:12px; color:var(--muted); margin-bottom:8px;">No meals in your daily list.</div>';
+          return;
+        }
+        state.meals.forEach(function (m) {
+          var row = document.createElement("div");
+          row.className = "manage-row";
+          row.innerHTML =
+            '<div style="min-width:0;">' +
+              '<div style="font-size:13px; font-weight:600;">' + m.name + '</div>' +
+              '<div style="font-size:11px; color:var(--muted);">' + m.kcal + ' kcal · ' + m.protein + 'g P</div>' +
+            '</div>' +
+            '<button type="button" class="del-btn" aria-label="Delete meal">×</button>';
+          row.querySelector(".del-btn").addEventListener("click", function () {
+            state.meals = state.meals.filter(function (x) { return x.id !== m.id; });
+            saveState();
+            renderManageMeals();
+            renderToday();
+          });
+          wrap.appendChild(row);
+        });
       }
 
       function renderHistory() {
@@ -674,7 +777,7 @@
               $("day-detail-card").style.display = "block";
               $("detail-date").textContent = iso;
               $("detail-summary").textContent = t.hasAny
-                ? Math.round(t.kcal) + " kcal · " + t.protein.toFixed(1) + "g P · " + (t.water/1000).toFixed(2) + "L water · " + t.count + "/" + FIXED_MEALS.length + " meals"
+                ? Math.round(t.kcal) + " kcal · " + t.protein.toFixed(1) + "g P · " + (t.water/1000).toFixed(2) + "L water · " + t.count + "/" + state.meals.length + " meals"
                 : "No entries logged on this day.";
               $("detail-jump-btn").onclick = function () { currentDate = iso; switchTab("today"); };
             });
@@ -847,11 +950,12 @@
         renderToday();
       });
 
-      // Settings modal
+      // Settings & Manage Meals modal
       $("settings-btn").addEventListener("click", function () {
         $("goal-kcal-input").value = state.goals.kcal;
         $("goal-prot-input").value = state.goals.protein;
         $("goal-water-input").value = state.goals.water;
+        renderManageMeals();
         $("settings-modal").classList.add("open");
       });
       $("close-settings-btn").addEventListener("click", function () { $("settings-modal").classList.remove("open"); });
@@ -859,7 +963,30 @@
         state.goals.kcal = Math.max(100, Number($("goal-kcal-input").value) || 2000);
         state.goals.protein = Math.max(10, Number($("goal-prot-input").value) || 150);
         state.goals.water = Math.max(250, Number($("goal-water-input").value) || 4000);
-        saveState(); $("settings-modal").classList.remove("open"); renderToday();
+        saveState(); renderToday();
+      });
+      $("reset-plan-btn").addEventListener("click", function () {
+        state.meals = clone(DEFAULT_MEALS);
+        saveState();
+        renderManageMeals();
+        renderToday();
+      });
+      $("add-custom-meal-btn").addEventListener("click", function () {
+        var name = $("cm-name").value.trim();
+        if (!name) return;
+        state.meals.push({
+          id: "cm_" + Date.now(),
+          name: name,
+          desc: $("cm-desc").value.trim(),
+          kcal: Number($("cm-kcal").value) || 0,
+          protein: Number($("cm-prot").value) || 0,
+          carbs: Number($("cm-carbs").value) || 0,
+          fat: Number($("cm-fat").value) || 0
+        });
+        saveState();
+        ["cm-name","cm-desc","cm-kcal","cm-prot","cm-carbs","cm-fat"].forEach(function (id) { $(id).value = ""; });
+        renderManageMeals();
+        renderToday();
       });
       $("export-btn").addEventListener("click", function () {
         var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -873,7 +1000,14 @@
         var file = e.target.files[0]; if (!file) return;
         var reader = new FileReader();
         reader.onload = function (ev) {
-          try { state = JSON.parse(ev.target.result); saveState(); applyTheme(); renderToday(); $("settings-modal").classList.remove("open"); } catch (err) {}
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (parsed && typeof parsed === "object") {
+              state = parsed;
+              if (!Array.isArray(state.meals)) state.meals = clone(DEFAULT_MEALS);
+              saveState(); applyTheme(); renderToday(); $("settings-modal").classList.remove("open");
+            }
+          } catch (err) {}
         };
         reader.readAsText(file);
       });
