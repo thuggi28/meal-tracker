@@ -1,4 +1,4 @@
-const CACHE = "diet-log-v2";
+const CACHE = "diet-log-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
