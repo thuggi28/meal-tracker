@@ -147,8 +147,19 @@
     .macro-drawer { margin-top: 8px; padding: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
     .macro-drawer label { font-size: 9px; color: var(--muted); display: block; margin-bottom: 2px; text-transform: uppercase; }
     .add-ing-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .manage-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; background: var(--bg); }
+    .manage-block { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; background: var(--bg); }
+    .manage-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .section-divider { margin: 16px 0 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .micro-row {
+      display: grid; grid-template-columns: 1.2fr 0.9fr 0.9fr 1fr; gap: 6px; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .micro-row.head { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding-top: 2px; }
+    .micro-row.pinned { background: var(--surface-2); margin: 0 -6px; padding: 9px 6px; border-radius: 8px; border-bottom: none; margin-bottom: 4px; }
+    .micro-input {
+      width: 100%; padding: 6px 6px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -186,13 +197,15 @@
             <div class="bar-track"><div class="bar-fill" id="bar-prot" style="width:0%"></div></div>
           </div>
         </div>
-        <div style="display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; color:var(--muted);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px; color:var(--muted);">
           <span id="sum-macros">C: 0.0g · F: 0.0g</span>
-          <span id="sum-count">0/7 meals</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="sum-count">0/7 meals</span>
+            <button type="button" class="edit-pill" id="open-micros-btn">Micros</button>
+          </div>
         </div>
       </div>
 
-      <!-- WATER CARD -->
       <div class="card">
         <div class="water-row">
           <div>
@@ -269,6 +282,29 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- MICRONUTRIENTS MODAL -->
+  <div class="modal-backdrop" id="micros-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong>Vitamins & Minerals</strong>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="edit-pill" id="toggle-micros-edit-btn">Edit</button>
+          <button type="button" class="del-btn" id="close-micros-btn">×</button>
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">
+        Approximate ICMR-NIN 2020 adult male reference values. Sodium & potassium pinned at top.
+      </div>
+      <div id="micros-list"></div>
+      <div id="micros-edit-actions" style="display:none; margin-top:12px;">
+        <div class="btn-row">
+          <button type="button" class="btn" id="reset-micros-btn">Reset Defaults</button>
+          <button type="button" class="btn btn-primary" id="save-micros-btn">Save</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- EDIT MEAL INGREDIENTS MODAL -->
@@ -415,10 +451,33 @@
         { id: "supps", name: "Cod Liver Oil + Multi", desc: "Daily capsules", kcal: 3, protein: 0, carbs: 0.1, fat: 0.3 }
       ];
 
+      var DEFAULT_MICROS = [
+        { name: "Sodium", value: "~1,120 mg", target: "~2,000 mg", status: "On the low side", pinned: true },
+        { name: "Potassium", value: "~5,000 mg", target: "3,500 mg", status: "Good", pinned: true },
+        { name: "Calcium", value: "~2,340 mg", target: "1,000 mg", status: "High, near 2,500" },
+        { name: "Iron", value: "~43 mg", target: "19 mg", status: "High, near 45" },
+        { name: "Magnesium", value: "~720 mg", target: "440 mg", status: "Good" },
+        { name: "Phosphorus", value: "~2,250 mg", target: "1,000 mg", status: "Fine" },
+        { name: "Zinc", value: "~17 mg", target: "17 mg", status: "Good" },
+        { name: "Iodine", value: "~270 mcg", target: "150 mcg", status: "Fine" },
+        { name: "Selenium", value: "100+ mcg", target: "40 mcg", status: "Fine" },
+        { name: "Copper", value: "0.8+ mg", target: "~1.7 mg", status: "Incomplete data" },
+        { name: "Manganese", value: "~5 mg", target: "~4 mg", status: "Fine" },
+        { name: "Vitamin A", value: "~1,150 mcg", target: "1,000 mcg", status: "Good" },
+        { name: "Vitamin C", value: "~95 mg", target: "80 mg", status: "Good" },
+        { name: "Vitamin D", value: "~14 mcg", target: "15 mcg", status: "Almost there" },
+        { name: "Vitamin E", value: "~16 mg", target: "~10 mg", status: "Good" },
+        { name: "B1 / B2", value: "2.6+ / 4+ mg", target: "1.8 / 2.5 mg", status: "Good" },
+        { name: "B3 / B6", value: "29+ / 3.6+ mg", target: "18 / 2.4 mg", status: "Good" },
+        { name: "Folate (B9)", value: "~440 mcg", target: "300 mcg", status: "Good" },
+        { name: "B12", value: "~5 mcg", target: "2.2 mcg", status: "Good" },
+        { name: "Omega-3 (EPA+DHA)", value: "~55 mg", target: "~250 mg", status: "Low" }
+      ];
+
       function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
       var STORAGE_KEY = "diet_tracker_v1";
-      var state = { goals: { kcal: 2000, protein: 150, water: 4000 }, theme: "dark", meals: clone(DEFAULT_MEALS), logs: {} };
+      var state = { goals: { kcal: 2000, protein: 150, water: 4000 }, theme: "dark", meals: clone(DEFAULT_MEALS), micros: clone(DEFAULT_MICROS), logs: {} };
       var now = new Date();
       var currentDate = toISO(now);
       var calYear = now.getFullYear();
@@ -429,6 +488,9 @@
       var editingMealId = null;
       var editingDraft = [];
       var openMacroIdx = -1;
+      var openManageMealId = null;
+      var microsEditMode = false;
+      var microsDraft = [];
 
       function $(id) { return document.getElementById(id); }
 
@@ -483,6 +545,7 @@
               }
               if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
               if (Array.isArray(parsed.meals)) state.meals = parsed.meals;
+              if (Array.isArray(parsed.micros) && parsed.micros.length) state.micros = parsed.micros;
               if (parsed.logs && typeof parsed.logs === "object") state.logs = parsed.logs;
             }
           }
@@ -616,6 +679,44 @@
         }
       }
 
+      function renderMicrosModal() {
+        var wrap = $("micros-list");
+        wrap.innerHTML = "";
+        var data = microsEditMode ? microsDraft : state.micros;
+
+        $("toggle-micros-edit-btn").textContent = microsEditMode ? "Done" : "Edit";
+        $("micros-edit-actions").style.display = microsEditMode ? "block" : "none";
+
+        var head = document.createElement("div");
+        head.className = "micro-row head";
+        head.innerHTML = "<div>Nutrient</div><div>You get</div><div>Target</div><div>Status</div>";
+        wrap.appendChild(head);
+
+        data.forEach(function (item, idx) {
+          var row = document.createElement("div");
+          row.className = "micro-row" + (item.pinned ? " pinned" : "");
+          if (microsEditMode) {
+            row.innerHTML =
+              '<input type="text" class="micro-input" data-idx="' + idx + '" data-k="name" value="' + item.name.replace(/"/g, '"') + '" />' +
+              '<input type="text" class="micro-input" data-idx="' + idx + '" data-k="value" value="' + item.value.replace(/"/g, '"') + '" />' +
+              '<input type="text" class="micro-input" data-idx="' + idx + '" data-k="target" value="' + item.target.replace(/"/g, '"') + '" />' +
+              '<input type="text" class="micro-input" data-idx="' + idx + '" data-k="status" value="' + item.status.replace(/"/g, '"') + '" />';
+            row.querySelectorAll("input").forEach(function (inp) {
+              inp.addEventListener("input", function () {
+                microsDraft[Number(inp.getAttribute("data-idx"))][inp.getAttribute("data-k")] = inp.value;
+              });
+            });
+          } else {
+            row.innerHTML =
+              '<div style="font-weight:600;">' + item.name + '</div>' +
+              '<div>' + item.value + '</div>' +
+              '<div style="color:var(--muted);">' + item.target + '</div>' +
+              '<div style="color:var(--muted); font-size:11px;">' + item.status + '</div>';
+          }
+          wrap.appendChild(row);
+        });
+      }
+
       function openMealEditor(mealId) {
         var meal = state.meals.find(function (m) { return m.id === mealId; });
         if (!meal || !meal.ingredients) return;
@@ -695,6 +796,10 @@
             drawer.className = "macro-drawer";
             var labelSuffix = ing.custom ? "" : " (per " + ing.baseQty + ing.unit + ")";
             drawer.innerHTML =
+              '<div class="field" style="margin-bottom:8px;">' +
+                '<label>Ingredient Name</label>' +
+                '<input type="text" class="micro-input" data-k="name" value="' + ing.name.replace(/"/g, '"') + '" />' +
+              '</div>' +
               '<div style="font-size:10px; color:var(--muted); margin-bottom:6px; text-transform:uppercase;">Edit base macros' + labelSuffix + '</div>' +
               '<div class="field-4">' +
                 '<div><label>Kcal</label><input type="number" step="any" data-k="kcal" value="' + ing.kcal + '" /></div>' +
@@ -704,10 +809,16 @@
               '</div>';
             drawer.querySelectorAll("input").forEach(function (inp) {
               inp.addEventListener("input", function () {
-                editingDraft[idx][inp.getAttribute("data-k")] = Number(inp.value) || 0;
-                updateEditorTotals();
-                var nm = calcIngMacros(editingDraft[idx]);
-                row.querySelector(".ing-sub").textContent = Math.round(nm.kcal) + " kcal · " + nm.protein.toFixed(1) + "g P";
+                var key = inp.getAttribute("data-k");
+                if (key === "name") {
+                  editingDraft[idx].name = inp.value;
+                  row.querySelector(".ing-name").textContent = inp.value || "Ingredient";
+                } else {
+                  editingDraft[idx][key] = Number(inp.value) || 0;
+                  updateEditorTotals();
+                  var nm = calcIngMacros(editingDraft[idx]);
+                  row.querySelector(".ing-sub").textContent = Math.round(nm.kcal) + " kcal · " + nm.protein.toFixed(1) + "g P";
+                }
               });
             });
             block.appendChild(drawer);
@@ -734,21 +845,64 @@
           return;
         }
         state.meals.forEach(function (m) {
+          var block = document.createElement("div");
+          block.className = "manage-block";
+
           var row = document.createElement("div");
           row.className = "manage-row";
           row.innerHTML =
             '<div style="min-width:0;">' +
-              '<div style="font-size:13px; font-weight:600;">' + m.name + '</div>' +
-              '<div style="font-size:11px; color:var(--muted);">' + m.kcal + ' kcal · ' + m.protein + 'g P</div>' +
+              '<div class="mm-title" style="font-size:13px; font-weight:600;">' + m.name + '</div>' +
+              '<div class="mm-sub" style="font-size:11px; color:var(--muted);">' + m.kcal + ' kcal · ' + m.protein + 'g P</div>' +
             '</div>' +
-            '<button type="button" class="del-btn" aria-label="Delete meal">×</button>';
+            '<div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">' +
+              '<button type="button" class="edit-pill mm-edit">Edit</button>' +
+              '<button type="button" class="del-btn" aria-label="Delete meal">×</button>' +
+            '</div>';
+
+          row.querySelector(".mm-edit").addEventListener("click", function () {
+            openManageMealId = openManageMealId === m.id ? null : m.id;
+            renderManageMeals();
+          });
           row.querySelector(".del-btn").addEventListener("click", function () {
             state.meals = state.meals.filter(function (x) { return x.id !== m.id; });
+            if (openManageMealId === m.id) openManageMealId = null;
             saveState();
             renderManageMeals();
             renderToday();
           });
-          wrap.appendChild(row);
+          block.appendChild(row);
+
+          if (openManageMealId === m.id) {
+            var drawer = document.createElement("div");
+            drawer.className = "macro-drawer";
+            drawer.innerHTML =
+              '<div class="field" style="margin-bottom:6px;"><label>Meal Name</label><input type="text" class="micro-input" data-k="name" value="' + m.name.replace(/"/g, '"') + '" /></div>' +
+              '<div class="field" style="margin-bottom:8px;"><label>Description</label><input type="text" class="micro-input" data-k="desc" value="' + (m.desc || '').replace(/"/g, '"') + '" /></div>' +
+              '<div class="field-4">' +
+                '<div><label>Kcal</label><input type="number" step="any" class="micro-input" data-k="kcal" value="' + m.kcal + '" /></div>' +
+                '<div><label>Prot</label><input type="number" step="any" class="micro-input" data-k="protein" value="' + m.protein + '" /></div>' +
+                '<div><label>Carb</label><input type="number" step="any" class="micro-input" data-k="carbs" value="' + m.carbs + '" /></div>' +
+                '<div><label>Fat</label><input type="number" step="any" class="micro-input" data-k="fat" value="' + m.fat + '" /></div>' +
+              '</div>';
+            drawer.querySelectorAll("input").forEach(function (inp) {
+              inp.addEventListener("input", function () {
+                var key = inp.getAttribute("data-k");
+                if (key === "name" || key === "desc") {
+                  m[key] = inp.value;
+                  if (key === "name") row.querySelector(".mm-title").textContent = inp.value || "Meal";
+                } else {
+                  m[key] = Number(inp.value) || 0;
+                  row.querySelector(".mm-sub").textContent = m.kcal + " kcal · " + m.protein + "g P";
+                }
+                saveState();
+                renderToday();
+              });
+            });
+            block.appendChild(drawer);
+          }
+
+          wrap.appendChild(block);
         });
       }
 
@@ -900,6 +1054,41 @@
         });
       });
 
+      // Micros modal
+      $("open-micros-btn").addEventListener("click", function () {
+        microsEditMode = false;
+        microsDraft = clone(state.micros);
+        renderMicrosModal();
+        $("micros-modal").classList.add("open");
+      });
+      $("close-micros-btn").addEventListener("click", function () {
+        microsEditMode = false;
+        $("micros-modal").classList.remove("open");
+      });
+      $("toggle-micros-edit-btn").addEventListener("click", function () {
+        if (microsEditMode) {
+          state.micros = clone(microsDraft);
+          saveState();
+          microsEditMode = false;
+        } else {
+          microsDraft = clone(state.micros);
+          microsEditMode = true;
+        }
+        renderMicrosModal();
+      });
+      $("save-micros-btn").addEventListener("click", function () {
+        state.micros = clone(microsDraft);
+        saveState();
+        microsEditMode = false;
+        renderMicrosModal();
+      });
+      $("reset-micros-btn").addEventListener("click", function () {
+        state.micros = clone(DEFAULT_MICROS);
+        microsDraft = clone(DEFAULT_MICROS);
+        saveState();
+        renderMicrosModal();
+      });
+
       // Meal edit modal
       $("close-meal-edit-btn").addEventListener("click", function () { $("meal-edit-modal").classList.remove("open"); });
       $("add-ing-btn").addEventListener("click", function () {
@@ -955,6 +1144,7 @@
         $("goal-kcal-input").value = state.goals.kcal;
         $("goal-prot-input").value = state.goals.protein;
         $("goal-water-input").value = state.goals.water;
+        openManageMealId = null;
         renderManageMeals();
         $("settings-modal").classList.add("open");
       });
@@ -967,6 +1157,7 @@
       });
       $("reset-plan-btn").addEventListener("click", function () {
         state.meals = clone(DEFAULT_MEALS);
+        openManageMealId = null;
         saveState();
         renderManageMeals();
         renderToday();
@@ -1005,6 +1196,7 @@
             if (parsed && typeof parsed === "object") {
               state = parsed;
               if (!Array.isArray(state.meals)) state.meals = clone(DEFAULT_MEALS);
+              if (!Array.isArray(state.micros) || !state.micros.length) state.micros = clone(DEFAULT_MICROS);
               saveState(); applyTheme(); renderToday(); $("settings-modal").classList.remove("open");
             }
           } catch (err) {}
